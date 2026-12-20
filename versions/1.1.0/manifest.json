@@ -1,0 +1,26 @@
+{
+  "action": {
+    "default_title": "打开批量下载器"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "description": "批量下载任意公开文件链接，自动识别文件名；三个保存路径点选切换，子文件夹命名可自定义，显示总进度、速度与预计剩余时间；Google Drive 文件夹链接可整包打包成一个 zip 下载。Batch download files from any public URL with three switchable save folders, custom subfolder naming, and total progress with speed and ETA; Drive folder links download as one zip.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "批量下载器",
+  "options_page": "options.html",
+  "permissions": [
+    "tabs",
+    "downloads",
+    "storage"
+  ],
+  "version": "1.1.0"
+}

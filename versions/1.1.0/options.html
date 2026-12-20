@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>批量下载器 · 设置</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue-dark:  #0D4EA6;
+    --blue:       #1A6FD4;
+    --blue-light: #EBF3FD;
+    --blue-pale:  #F4F8FF;
+    --orange:     #FF6A00;
+    --orange-mid: #FF8C2A;
+    --orange-light:#FFF0E6;
+    --white:      #FFFFFF;
+    --text:       #1A2540;
+    --text-mid:   #4A5A7A;
+    --text-muted: #8A96B0;
+    --border:     #D8E4F4;
+    --success:    #10A84C;
+    --danger:     #E03030;
+    --warn:       #F59E0B;
+    --radius:     12px;
+  }
+  body {
+    background: var(--blue-pale);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    display: flex; justify-content: center;
+    padding: 48px 20px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  .header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 24px;
+    color: white;
+  }
+  .header h1 { font-size: 18px; font-weight: 700; }
+  .header p { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 4px; }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 24px;
+  }
+  .row { margin-bottom: 20px; }
+  .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 8px; }
+  .status-line { margin-top: 8px; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .status-line.ok { color: var(--success); }
+  .status-line.warn { color: #B45F06; }
+  .status-line.muted { color: var(--text-muted); }
+  .btn {
+    height: 38px; padding: 0 14px; border-radius: 9px; border: none;
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    justify-content: center;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--orange-mid), var(--orange)); color: white; }
+  .btn-secondary { background: var(--blue-light); color: var(--blue); border: 1px solid var(--border); }
+  .btn-warn { background: #FFF7E6; color: #B45F06; border: 1px solid rgba(245,158,11,.4); }
+  .btn-danger { background: #FFF0F0; color: var(--danger); border: 1px solid rgba(224,48,48,.25); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .mode-option { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.6; margin-bottom: 10px; cursor: pointer; }
+  .mode-option input { margin-top: 3px; flex-shrink: 0; }
+  .mode-option .sub { color: var(--text-muted); }
+
+  /* ── 保存路径卡（最多 3 个）── */
+  .path-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--blue-pale); padding: 12px 14px; margin-bottom: 10px;
+  }
+  .path-card.empty { background: var(--white); border-style: dashed; }
+  .path-head { display: flex; align-items: center; gap: 8px; }
+  .path-label-input {
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 700;
+    color: var(--text); background: transparent; border: 1px solid transparent;
+    border-radius: 6px; padding: 3px 6px; width: 220px; max-width: 100%;
+  }
+  .path-label-input:hover, .path-label-input:focus { border-color: var(--border); background: var(--white); outline: none; }
+  .default-badge {
+    font-size: 9.5px; font-weight: 700; line-height: 1;
+    border-radius: 4px; padding: 2px 5px;
+    background: var(--orange-light); color: var(--orange); border: 1px solid rgba(255,106,0,.35);
+  }
+  .path-folder { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-mid); margin-top: 6px; word-break: break-all; }
+  .path-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .path-actions .btn { height: 34px; font-size: 12.5px; }
+
+  /* ── 命名规则 / 自定义模板点选 ── */
+  .custom-box {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--blue-pale); padding: 12px 14px; margin-top: 4px;
+  }
+  .template-row { display: flex; gap: 8px; }
+  .template-input {
+    flex: 1; min-width: 0; height: 38px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--white);
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: var(--text);
+  }
+  .template-input:focus { outline: 2px solid var(--blue-light); border-color: var(--blue); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .chip-label { font-size: 12px; color: var(--text-muted); }
+  .chip {
+    border: 1px solid var(--border); background: var(--white); color: var(--blue);
+    border-radius: 14px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: 'Noto Sans SC', sans-serif;
+  }
+  .chip:hover { background: var(--blue); color: white; }
+  .preview-line {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: var(--blue-light); color: var(--blue-dark);
+    font-size: 12.5px; font-weight: 600; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>下载文件夹设置</h1>
+      <p>最多保存 3 个路径，每个路径只授权一次；下载时默认用默认路径，主界面可直接切换</p>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div class="label">保存路径（最多 3 个）</div>
+        <div id="pathCards"></div>
+        <div class="hint">每个路径只需要在添加时选择并授权一次，之后在下载页切换不用重新授权。Chrome 重启后偶尔可能要求重新确认某一个路径，点该路径的“重新授权”即可，另外两个路径不受影响。默认直接显示文件夹名；想改名就在名称框里输入，清空就恢复文件夹名。</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="row">
+        <div class="label">子文件夹命名规则</div>
+        <label class="mode-option"><input type="radio" name="namingRule" value="mmdd" /> <span>日期 <span class="sub">MMDD（当前规则，例如 1219）</span></span></label>
+        <label class="mode-option"><input type="radio" name="namingRule" value="full-date" /> <span>完整日期 <span class="sub">YYYY-MM-DD（例如 2026-12-19）</span></span></label>
+        <label class="mode-option"><input type="radio" name="namingRule" value="yyyymmdd" /> <span>年月日 <span class="sub">YYYYMMDD（例如 20261219）</span></span></label>
+        <label class="mode-option"><input type="radio" name="namingRule" value="none" /> <span>不建子文件夹 <span class="sub">直接保存到所选路径</span></span></label>
+        <label class="mode-option"><input type="radio" name="namingRule" value="custom" /> <span>自定义 <span class="sub">点按钮加日期，文字自己改</span></span></label>
+        <div class="custom-box" id="customBox">
+          <div class="template-row">
+            <input type="text" class="template-input" id="namingTemplate" maxlength="80" placeholder="点下面的按钮把日期加进来" />
+            <button type="button" class="btn btn-secondary" id="clearTemplateBtn">清空</button>
+          </div>
+          <div class="hint">点下面的按钮把日期加进去，不用自己输入格式；日期前后的文字可以直接在框里改。</div>
+          <div class="chip-row">
+            <span class="chip-label">点选插入：</span>
+            <button type="button" class="chip" data-token="[年]">年</button>
+            <button type="button" class="chip" data-token="[月]">月</button>
+            <button type="button" class="chip" data-token="[日]">日</button>
+            <button type="button" class="chip" data-token="[完整日期]">完整日期</button>
+            <button type="button" class="chip" data-token="[月日]">月日</button>
+            <button type="button" class="chip" data-token="[时]">时</button>
+            <button type="button" class="chip" data-token="[分]">分</button>
+          </div>
+          <div class="chip-row">
+            <span class="chip-label">一键示例：</span>
+            <button type="button" class="chip" data-example="素材-[完整日期]">素材-[完整日期]</button>
+            <button type="button" class="chip" data-example="[月][日]-视频">[月][日]-视频</button>
+            <button type="button" class="chip" data-example="下载-[年]-[月]-[日]">下载-[年]-[月]-[日]</button>
+          </div>
+          <div class="status-line warn" id="namingWarn" style="display:none;"></div>
+        </div>
+        <div class="preview-line" id="namingPreview"></div>
+        <div class="hint">三个路径共用这一套命名规则。</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="row">
+        <div class="label">下载方式</div>
+        <label class="mode-option"><input type="radio" name="downloadMode" value="auto" /> 自动（默认）：有固定文件夹就存到那里，否则改用浏览器下载</label>
+        <label class="mode-option"><input type="radio" name="downloadMode" value="folder" /> 只用固定文件夹：没设置或授权失效时不下载、提示先设置</label>
+        <label class="mode-option"><input type="radio" name="downloadMode" value="browser" /> 只用浏览器下载：保存到浏览器默认下载文件夹</label>
+        <div class="hint">浏览器下载模式不使用上面三个路径，只下到浏览器默认下载文件夹；命名规则仍会用在默认下载文件夹下面的子文件夹上。</div>
+        <div class="status-line muted" id="modeStatus"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="hint">
+        说明：<br/>
+        · 支持任意 http/https 文件链接，不限来源；网页链接不会当成文件写盘，会新开分页打开。Drive 文件夹链接会逐个下载并打包成一个 zip。<br/>
+        · 首次使用请先在此添加至少一个路径，之后点击“全部下载”会自动存入所选路径，不会再弹保存对话框。<br/>
+        · 如果某个路径的文件夹被删除、改名或移动，该路径会提示“授权已失效”，重新授权或重新选择即可；自动模式下会先改用浏览器下载，不卡住整批。<br/>
+        · 也可以随时点击扩展页面右上角的小图标回到这个设置页。
+      </div>
+    </div>
+  </div>
+
+  <script src="idb.js"></script>
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

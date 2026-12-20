@@ -67,3 +67,46 @@ async function saveDirHandle(handle) {
 async function clearDirHandle() {
   return idbDelete(DIR_HANDLE_KEY);
 }
+
+// ── 三个保存路径槽位 ────────────────────────────────────────────────────────
+// 槽位 0 就是老键 dirHandle：老用户已选的文件夹自动成为第一个保存位置，
+// 不迁移数据、不用重新授权。槽位 1/2 用新键 dirHandle2 / dirHandle3。
+const DIR_HANDLE_KEYS = [DIR_HANDLE_KEY, 'dirHandle2', 'dirHandle3'];
+
+function dirHandleKeyAt(index) {
+  const n = typeof index === 'number' ? index : parseInt(index, 10);
+  return (Number.isInteger(n) && n >= 0 && n < DIR_HANDLE_KEYS.length)
+    ? DIR_HANDLE_KEYS[n] : null;
+}
+
+async function getDirHandleAt(index) {
+  const key = dirHandleKeyAt(index);
+  if (!key) return null;
+  // 槽位 0 走 getSavedDirHandle，行为与改版前完全一致。
+  if (key === DIR_HANDLE_KEY) return getSavedDirHandle();
+  try {
+    return (await idbGet(key)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function saveDirHandleAt(index, handle) {
+  const key = dirHandleKeyAt(index);
+  if (!key) throw new Error('保存路径位置不对');
+  return idbSet(key, handle);
+}
+
+async function clearDirHandleAt(index) {
+  const key = dirHandleKeyAt(index);
+  if (!key) return;
+  return idbDelete(key);
+}
+
+async function getAllDirHandles() {
+  const out = [];
+  for (let i = 0; i < DIR_HANDLE_KEYS.length; i++) {
+    out.push(await getDirHandleAt(i));
+  }
+  return out;
+}
